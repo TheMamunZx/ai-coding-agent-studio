@@ -1,0 +1,41 @@
+name: Feature Request
+description: Request a new feature or enhancement
+title: "[Feature] "
+labels: ["feature-request"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise description of the requested feature.
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: Why is this feature needed? Describe the problem being solved.
+    validations:
+      required: true
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: Estimated complexity
+      description: How complex is this feature to implement?
+      choices:
+        - simple
+        - moderate
+        - complex
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Potential impact
+      description: Who would benefit from this feature?
+      choices:
+        - end-users
+        - developers
+        - administrators
+    validations:
+      required: true

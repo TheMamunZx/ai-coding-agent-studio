@@ -597,14 +597,14 @@ Full WCAG compliance requires manual testing with assistive technologies and exp
 
 ## Quick Start
 
-### Prerequisites
+**Prerequisites**
 
 - Compatible agent runtime (Claude Code, OpenCode, or custom)
-- Model access (Claude 5.5 or equivalent)
+- Model access (Anthropic Claude 5.5 or equivalent)
 - Git for version control
-- Python 3.8+ for validation scripts
+- Python 3.12 for validation scripts and scaffolding
 
-### Basic Usage
+**Basic Usage**
 
 1. Copy `.claude/skills/ai-coding-agent-studio/` to target project
 2. Invoke master skill: `/ai-coding-agent-studio` (Claude Code) or `@ai-coding-agent-studio` (OpenCode)
@@ -612,6 +612,57 @@ Full WCAG compliance requires manual testing with assistive technologies and exp
 4. Review loaded modules and execution plan
 5. Approve high-risk operations as needed
 6. Validate deliverables with provided tests
+
+**Scaffold a New Project**
+
+Run the project scaffolder to create a new agent project template:
+
+```bash
+python scripts/new_project.py my-agent-project
+```
+
+This creates:
+- `my-agent-project/` — project root
+- `my-agent-project/docs/project-brief.yaml` — project brief template
+- `my-agent-project/docs/decision-log.md` — decision log template
+- `my-agent-project/docs/delivery-report.md` — delivery report template
+- `my-agent-project/docs/README.md` — auto-generated README
+- `my-agent-project/src/` — source code directory
+- `my-agent-project/tests/` — test directory
+- `my-agent-project/artifacts/` — project artifacts
+
+**Global Installation**
+
+Install the skill globally for all projects:
+
+**Unix / macOS:**
+
+```bash
+bash install-global-unix.sh
+```
+
+**Windows PowerShell:**
+
+```powershell
+.\install-global-windows.ps1
+```
+
+This copies the skill to:
+- `~/.claude/skills/` (Claude Code)
+- `~/.opencode/skills/` (OpenCode)
+- And other supported runtimes
+
+**Run Validation**
+
+```bash
+python scripts/validate_pack.py
+```
+
+Run the smoke test suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ### Example Invocations
 
@@ -629,8 +680,6 @@ Full WCAG compliance requires manual testing with assistive technologies and exp
 ```text
 /ai-coding-agent-studio add persistent memory for user preferences and project conventions with automatic recall
 ```
-
-Agent discovery and invocation syntax varies by platform and version.
 
 ---
 
@@ -714,18 +763,19 @@ OpenCode discovery and invocation may vary by version. Consult OpenCode document
 
 ### Primary Models
 
-**Claude 5.5 Family** (Recommended)
+**Anthropic Claude 5.5 Family** (Recommended)
 - **Opus 5.5** — Most capable, complex reasoning, long context
 - **Sonnet 5.5** — Balanced performance and speed
 - **Haiku 5.5** — Fast responses, simple tasks
-- **Fable 5.1** — Specialized creative and coding tasks
 
-Model IDs:
+Model IDs (Anthropic provider):
 ```
-claude-opus-5-5
-claude-sonnet-5-5
-claude-haiku-5-5
-claude-fable-5-1
+claude-3-opus-20240229
+claude-3-sonnet-20240229
+claude-3-haiku-20240229
+```
+
+Other providers (OpenAI, Google, etc.) may have equivalent models. Use the model name that your provider supports.
 ```
 
 ### Provider Configuration
@@ -1052,10 +1102,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - run: python scripts/validate_pack.py
 ```
 
@@ -1242,7 +1292,7 @@ ai-coding-agent-studio/
 │   └── skills/
 │       └── ai-coding-agent-studio/
 │           ├── SKILL.md                    # Master skill entry point
-│           └── references/                 # Internal specialist modules
+│           ├── references/                 # Internal specialist modules
 │               ├── INDEX.md
 │               ├── ai-agent-architect.md
 │               ├── coding-agent-engineer.md
@@ -1254,16 +1304,35 @@ ai-coding-agent-studio/
 │               ├── human-centered-product-design.md
 │               ├── design-quality-critic.md
 │               └── product-experience-engineer.md
-├── assets/
-│   └── ai-coding-agent-studio-banner.png
 ├── scripts/
-│   └── validate_pack.py                    # Validation script
+│   ├── validate_pack.py                    # Validation script
+│   └── new_project.py                      # Scaffold new project
+├── tests/
+│   └── test_smoke.py                       # Smoke tests
+├── .agents/
+│   └── skills/
+│       └── ai-coding-agent-studio/
+│           ├── SKILL.md                    # Mirrors .claude version (SHA-256 parity)
+│           └── references/                 # Internal specialist modules
+├── .github/
+│   └── workflows/
+│       └── ci.yml                          # CI/CD pipeline
+├── LICENSE                                 # MIT license
+├── install-global-unix.sh                  # Unix global installer
+├── install-global-windows.ps1              # Windows global installer
 ├── README.md                               # This file
 ├── README_BN.md                            # Bengali documentation
 ├── AGENTS.md                               # Agent operating guide
 ├── CHANGELOG.md                            # Version history
-├── CONSOLIDATION_MAP.md                    # Module organization
-└── skill-manifest.json                     # Module registry
+├── skill-manifest.json                     # Module registry
+├── templates/
+│   ├── project-brief.yaml
+│   ├── decision-log.md
+│   └── delivery-report.md
+└── .github/ISSUE_TEMPLATE/
+    ├── bug_report.yml
+    ├── feature_request.yml
+    └── PULL_REQUEST_TEMPLATE.md
 ```
 
 ### External Resources
@@ -1281,7 +1350,7 @@ ai-coding-agent-studio/
 ### Community and Support
 
 - **Issues** — [GitHub Issues](https://github.com/TheMamunZx/ai-coding-agent-studio/issues)
-- **Discussions** — [GitHub Discussions](https://github.com/TheMamunZx/ai-coding-agent-studio/discussions)
+- **Issues** — [GitHub Issues](https://github.com/TheMamunZx/ai-coding-agent-studio/issues)
 - **Author** — [@TheMamunZx](https://github.com/TheMamunZx)
 
 ---

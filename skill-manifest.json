@@ -2,6 +2,7 @@
   "repository": "ai-coding-agent-studio",
   "title": "AI Coding Agent Studio",
   "master_skill": "ai-coding-agent-studio",
+  "version": "1.0.0",
   "discoverable_skills": 1,
   "internal_modules": [
     "ai-agent-architect.md",
@@ -13,10 +14,10 @@
     "codebase-intelligence.md",
     "human-centered-product-design.md",
     "design-quality-critic.md",
-    "product-experience-engineer.md",
-    "INDEX.md"
+    "product-experience-engineer.md"
   ],
   "module_count": 10,
+  "index_file": "references/INDEX.md",
   "human_centered_modules": [
     "human-centered-product-design",
     "design-quality-critic",

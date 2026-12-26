@@ -1,6 +1,6 @@
 ---
 name: ai-coding-agent-studio
-description: "Coordinate end-to-end ai coding agent studio workflows from one master skill, loading specialist playbooks as needed."
+description: "Coordinate end-to-end AI Coding Agent Studio workflows from one master skill, loading specialist playbooks as needed."
 ---
 
 # AI Coding Agent Studio
@@ -9,7 +9,7 @@ description: "Coordinate end-to-end ai coding agent studio workflows from one ma
 Build capable coding agents with explicit tool contracts, least-privilege access, bounded autonomy, durable context, observable actions, and reliable recovery.
 
 ## Use this skill when
-The user asks to create, extend, analyze, or deliver a ai coding agent studio project and expects one coordinated workflow rather than manually selecting individual specialist skills.
+The user asks to create, extend, analyze, or deliver an AI coding agent studio project and expects one coordinated workflow rather than manually selecting individual specialist skills.
 
 ## Invocation contract
 This is the only selectable skill in this repository. The specialist modules below are internal reference playbooks, not separate skills to invoke. Start from the user's brief, load only relevant references, and coordinate the complete workflow.
