@@ -22,18 +22,27 @@ errors = []
 
 
 def sha256_dir(directory: Path) -> str:
-    """Compute SHA-256 hash of all files in directory tree (recursive, stable order)."""
+    """Compute SHA-256 hash of all files in directory tree (recursive, stable order).
+    Ignores hidden directories (.DS_Store, etc.) and __pycache__."""
     hasher = hashlib.sha256()
     # Walk files in sorted order for deterministic output
-    files = sorted(directory.rglob("*"), key=lambda p: p.relative_to(directory))
+    all_items = list(directory.rglob("*"))
+    files = sorted(
+        [f for f in all_items if f.is_file()],
+        key=lambda p: p.relative_to(directory)
+    )
     for f in files:
-        if f.is_file() and not any(part.startswith(".") for part in f.parts) and "__pycache__" not in f.parts:
-            try:
-                data = f.read_bytes()
-                hasher.update(f.relative_to(directory).as_posix().encode("utf-8"))
-                hasher.update(data)
-            except Exception:
-                continue
+        # Skip hidden directories/files and __pycache__
+        if any(part.startswith(".") for part in f.parts):
+            continue
+        if "__pycache__" in f.parts:
+            continue
+        try:
+            data = f.read_bytes()
+            hasher.update(f.relative_to(directory).as_posix().encode("utf-8"))
+            hasher.update(data)
+        except Exception:
+            continue
     return hasher.hexdigest()
 
 
@@ -52,10 +61,10 @@ def parse_frontmatter(text: str):
     # Find the closing ---
     close_idx = frontmatter_text.find("\n---")
     if close_idx == -1:
-        # --- might be on its own line at start
+        # --- might be not followed by newline, check if it starts with ---
         if frontmatter_text.startswith("---"):
             return None
-        # No closing --- found, take everything until end
+        # No closing --- found
         frontmatter_text = frontmatter_text
     else:
         frontmatter_text = frontmatter_text[:close_idx]
@@ -111,16 +120,23 @@ else:
     errors.append("Missing .claude/skills directory")
 
 # 5. Secret heuristic scan (ignore hidden folders and __pycache__)
+# Documentation files (README.*, SKILL.md) are excluded to avoid false positives
+# from examples/placeholders like sk-ant-... or sk-...
 secret_patterns = [
     r"(?i)sk-[A-Za-z0-9]{20,}",
     r"(?i)gh[pousr]_[A-Za-z0-9]{20,}",
     r"(?i)AKIA[0-9A-Z]{16}",
 ]
 for p in ROOT.rglob("*"):
-    if p.is_file() and ".git" not in p.parts and "__pycache__" not in p.parts:
+    if p.is_file() and ".git" not in p.parts:
         # Skip hidden directories
         if any(part.startswith(".") for part in p.parts):
             continue
+        # Skip documentation files to avoid false positives from examples/placeholders
+        if p.name.startswith("README") or p.suffix.lower() == ".md" and p.parent.name in ("", ".claude", ".agents"):
+            # Only skip top-level README files and READMEs inside .claude/.agents
+            if p.name.startswith("README") and p.parent in (ROOT, BASE):
+                continue
         try:
             data = p.read_text(encoding="utf-8")
         except Exception:
@@ -162,12 +178,16 @@ try:
         errors.append(
             f"skill-manifest.json module_count mismatch: len(internal_modules)={len(manifest['internal_modules'])}, module_count={manifest.get('module_count', 0)}"
         )
-    # Every listed module file must exist on disk
+    # Every listed module file must exist on disk (resolved relative to .claude/skills/ai-coding-agent-studio/)
     for mod in manifest.get("internal_modules", []):
-        mod_path = BASE / "references" / mod
+        # Strip references/ prefix if present, then resolve relative to BASE/references/
+        mod_clean = mod
+        if mod_clean.startswith("references/"):
+            mod_clean = mod_clean[len("references/"):]
+        mod_path = BASE / "references" / mod_clean
         if not mod_path.is_file():
             errors.append(f"skill-manifest.json references missing module file: {mod}")
-    # index_file should reference INDEX.md
+    # index_file should reference INDEX.md resolved relative to BASE
     if "index_file" in manifest:
         idx_path = BASE / manifest["index_file"]
         if not idx_path.is_file():
@@ -182,19 +202,52 @@ for md_file in [BASE / "SKILL.md", ROOT / "README.md"]:
         # Find markdown links: [text](url) or [text](url "title")
         links = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", content)
         for link_text, link_url in links:
-            # Check if it's an internal reference (references/ or docs/)
-            if link_url.startswith("references/") or link_url.startswith("docs/"):
-                target = BASE.parent / link_url if str(md_file).endswith("README.md") else BASE / link_url.lstrip("./")
-                # Actually check relative to the file location
-                if md_file.name == "SKILL.md":
-                    target_path = BASE.parent / link_url
-                else:
-                    # README.md is at repo root
-                    target_path = ROOT / link_url
-                # Resolve and check if exists
-                resolved = (md_file.parent / link_url).resolve()
+            # Ignore external URLs (http, https, mailto)
+            if link_url.startswith("http://") or link_url.startswith("https://") or link_url.startswith("mailto:"):
+                continue
+            # Ignore pure anchor links (# alone or #with simple fragment, no path prefix)
+            # But keep local links with path prefix + fragment, e.g., references/foo.md#section
+            is_pure_anchor = (link_url.startswith("#") and
+                              len(link_url) == 1) or \
+                             (link_url.startswith("#") and
+                              "#" not in link_url[1:])  # # followed by nothing or just a simple fragment after path
+            # Actually, let me re-evaluate: skip pure anchors like #contents where there's no path prefix
+            # A pure anchor has # with optional text immediately after, no slash
+            # If there's a slash after #, it's a local link with fragment
+            if link_url.startswith("#"):
+                # Check if it's just # or #something without a path prefix (no / after #)
+                fragment = link_url[1:]  # remove #
+                if "/" not in fragment:
+                    # Pure anchor like #top or just #, skip it
+                    continue
+                # Otherwise it's a local link with path+fragment, keep it (will strip fragment below)
+            # Strip #fragment from local links (keep just the path)
+            if "#" in link_url:
+                # Only strip fragment if there's a path before the #
+                # i.e., if # is not at position 0 (already handled pure anchors above)
+                # and there's a path prefix before the #
+                hash_idx = link_url.index("#")
+                # Check if there's something before the # that looks like a path
+                before_hash = link_url[:hash_idx]
+                if before_hash and "/" in before_hash:
+                    # Has path prefix before #, strip the #fragment
+                    link_url = before_hash
+                # else: it was a pure anchor, already skipped above
+            # Handle repo-root-relative paths starting with /
+            if link_url.startswith("/"):
+                # Strip leading / and resolve relative to ROOT
+                rel_path = link_url[1:]
+                resolved = (ROOT / rel_path).resolve()
                 if not resolved.is_file():
-                    errors.append(f"Broken internal link in {md_file.name}: {link_url}")
+                    errors.append(f"Broken internal link in {md_file.name}: /{rel_path}")
+                else:
+                    pass  # link exists
+                continue
+            # Resolve relative links relative to the markdown file's parent directory
+            resolved = (md_file.parent / link_url).resolve()
+            if not resolved.is_file():
+                errors.append(f"Broken internal link in {md_file.name}: {link_url}")
+            # else: link exists, no error
 
 if errors:
     print("VALIDATION FAILED")

@@ -27,10 +27,10 @@ OpenCode:
 
 ## Primary Models (主要モデル)
 
-Anthropic Claude 5.5 Family (Recommended)
-- **Opus 5.5** — Most capable, complex reasoning, long context
-- **Sonnet 5.5** — Balanced performance and speed
-- **Haiku 5.5** — Fast responses, simple tasks
+Anthropic Claude Family (Recommended)
+- **Opus** — Most capable, complex reasoning, long context
+- **Sonnet** — Balanced performance and speed
+- **Haiku** — Fast responses, simple tasks
 
 Model IDs (Anthropic provider):
 ```
@@ -96,7 +96,7 @@ ai-coding-agent-studio/
 
 **Prerequisites**
 - Compatible agent runtime (Claude Code, OpenCode, or custom)
-- Model access (Anthropic Claude 5.5 or equivalent)
+- Model access (Anthropic Claude or equivalent)
 - Git for version control
 - Python 3.12 for validation scripts and scaffolding
 

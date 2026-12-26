@@ -1252,7 +1252,7 @@ agent-project/
 A: Development framework. This builds new agents, not for using existing ones.
 
 **Q: What models are required?**
-A: Claude 5.5 recommended. Other function-calling capable models may work with adaptation.
+A: Anthropic Claude recommended. Other function-calling capable models may work with adaptation.
 
 **Q: Does this work with VS Code / JetBrains / Vim?**
 A: IDE integration requires platform-specific extension development. The skill guides agent behavior, not IDE APIs.
