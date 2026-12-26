@@ -40,7 +40,7 @@ This is **not** a tool for using existing coding agents. This is a comprehensive
 | **Architecture Layers** | Agent, Tool, Context, Memory, Execution, UI |
 | **Design Modules** | 3 human-centered quality references |
 | **Compatible Platforms** | Claude Code, OpenCode, Custom Runtimes |
-| **Primary Models** | Claude 5.5 (Opus, Sonnet, Haiku, Fable) |
+| **Primary Models** | Provider-agnostic (Claude, GPT, Gemini, local models) |
 
 ---
 
@@ -600,7 +600,7 @@ Full WCAG compliance requires manual testing with assistive technologies and exp
 **Prerequisites**
 
 - Compatible agent runtime (Claude Code, OpenCode, or custom)
-- Model access (Anthropic Claude 5.5 or equivalent)
+- Model access (Claude, GPT, Gemini, or compatible local model)
 - Git for version control
 - Python 3.12 for validation scripts and scaffolding
 
@@ -763,20 +763,14 @@ OpenCode discovery and invocation may vary by version. Consult OpenCode document
 
 ### Primary Models
 
-**Anthropic Claude 5.5 Family** (Recommended)
-- **Opus 5.5** — Most capable, complex reasoning, long context
-- **Sonnet 5.5** — Balanced performance and speed
-- **Haiku 5.5** — Fast responses, simple tasks
+**Frontier Model Families** (Provider-Agnostic)
+- **Reasoning tier** (e.g., Claude Opus, GPT, Gemini Pro) — Complex reasoning, long context, architecture design
+- **Balanced tier** (e.g., Claude Sonnet, GPT, Gemini Flash) — Balanced quality, speed, and cost
+- **Fast tier** (e.g., Claude Haiku, lightweight models) — Quick responses and simple edits
 
-Model IDs (Anthropic provider):
-```
-claude-3-opus-20240229
-claude-3-sonnet-20240229
-claude-3-haiku-20240229
-```
+Choose current model IDs supported by your configured provider (Anthropic, OpenAI, Google, or local runtime).
 
-Other providers (OpenAI, Google, etc.) may have equivalent models. Use the model name that your provider supports.
-```
+Other providers (OpenAI, Google, local runtimes, etc.) are supported via their equivalent tool-calling models. Use the model name that your provider supports.
 
 ### Provider Configuration
 
@@ -795,17 +789,17 @@ export GOOGLE_API_KEY="..."
   "providers": {
     "anthropic": {
       "apiKey": "env:ANTHROPIC_API_KEY",
-      "models": ["claude-opus-5-5", "claude-sonnet-5-5"]
+      "models": ["<reasoning-model-id>", "<balanced-model-id>"]
     }
   },
   "defaultProvider": "anthropic",
-  "defaultModel": "claude-sonnet-5-5"
+  "defaultModel": "<balanced-model-id>"
 }
 ```
 
 **Runtime Selection**
 ```text
-/model claude-opus-5-5
+/model <model-id>
 /provider anthropic
 ```
 
@@ -838,7 +832,7 @@ Manage API usage:
 
 Optimize token usage:
 
-- **Context Window** — Claude 5.5: 200K tokens input, 16K tokens output
+- **Context Window** — Varies by provider and model (check your runtime's current input/output limits)
 - **Prompt Caching** — Cache static context (codebase, documentation)
 - **Compression** — Summarize conversation history
 - **Selective Loading** — Load only relevant files and context
@@ -847,17 +841,17 @@ Optimize token usage:
 
 Choose model based on task:
 
-**Complex Reasoning** → Opus 5.5
+**Complex Reasoning** → Top reasoning-tier model (e.g., Claude Opus, GPT, Gemini Pro)
 - Multi-file refactoring
 - Architecture design
 - Complex debugging
 
-**Balanced Tasks** → Sonnet 5.5
+**Balanced Tasks** → Balanced-tier model (e.g., Claude Sonnet, GPT, Gemini)
 - Code review
 - Test generation
 - Documentation
 
-**Simple Operations** → Haiku 5.5
+**Simple Operations** → Fast-tier model (e.g., Claude Haiku, lightweight models)
 - Syntax fixes
 - Formatting
 - Quick lookups
@@ -1365,7 +1359,7 @@ ai-coding-agent-studio/
 | **Human-Centered Modules** | 3 design quality references |
 | **Primary Languages** | Python, Markdown, JSON |
 | **Target Platforms** | Claude Code, OpenCode, Custom Runtimes |
-| **Model Support** | Claude 5.5 (Opus, Sonnet, Haiku, Fable) |
+| **Model Support** | Provider-agnostic (Claude, GPT, Gemini, local models) |
 | **License** | See LICENSE file |
 
 ---

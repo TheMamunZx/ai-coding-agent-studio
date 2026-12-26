@@ -1,24 +1,22 @@
-name: Bug Report
-about: File a bug report to help us improve
-title: "[Bug] "
-labels: ["bug"]
-assignees: ""
-
+---
+name: Bug report
+about: Report a bug or validation failure in ai-coding-agent-studio
+title: "[Bug]: "
+labels: bug
+assignees: ''
 ---
 
-**Bug Report**
-
-**Description**
+## Description
 A clear and concise description of what the bug is.
 
-**Steps to reproduce**
+## Steps to reproduce
 Steps to reproduce the behavior.
 
-**Expected behavior**
+## Expected behavior
 What you expected to happen.
 
-**Environment**
-OS, runtime, model, etc.
+## Environment
+OS, runtime, model, Python version, etc.
 
-**Severity**
+## Severity
 (minor/major/critical)

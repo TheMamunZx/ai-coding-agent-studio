@@ -1,21 +1,19 @@
-name: Feature Request
-about: Request a new feature or enhancement
-title: "[Feature] "
-labels: ["feature-request"]
-assignees: ""
-
+---
+name: Feature request
+about: Suggest a new capability or improvement for ai-coding-agent-studio
+title: "[Feature]: "
+labels: enhancement
+assignees: ''
 ---
 
-**Feature Request**
-
-**Description**
+## Description
 A clear and concise description of the requested feature.
 
-**Use case**
+## Use case
 Why is this feature needed? Describe the problem being solved.
 
-**Complexity**
+## Complexity
 (simple/moderate/complex)
 
-**Impact**
+## Impact
 (who would benefit: end-users, developers, administrators)
